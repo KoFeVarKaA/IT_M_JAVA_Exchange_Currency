@@ -44,3 +44,4 @@ my_database.db
 currencyExchangeForServer.war
 
 .idea
+src/main/webapp/js/app.js
