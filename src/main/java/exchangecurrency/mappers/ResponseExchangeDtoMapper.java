@@ -14,8 +14,6 @@ import java.math.BigDecimal;
 public interface ResponseExchangeDtoMapper {
     ResponseExchangeDtoMapper INSTANCE = Mappers.getMapper(ResponseExchangeDtoMapper.class);
 
-    @Mapping(source = "amount", target = "amount")
-    @Mapping(source = "convertedAmount", target = "convertedAmount")
     ResponseExchangeDto toDto(ResponseRateDto responseRate,
                               BigDecimal amount,
                               BigDecimal convertedAmount);

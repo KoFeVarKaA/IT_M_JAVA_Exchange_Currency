@@ -13,6 +13,8 @@ public class ExchangeValidator {
         try {
             new BigDecimal(amount);
         } catch (Exception e) {
+            if (amount == null || amount.isEmpty()) {
+                throwInputError(path, "Некорректный запрос. Не указана сумма");}
             throwInputError(path,
                     "Ошибка валидации суммы. Проверьте корректность написания (Пример 11 или 0.1)");
         }

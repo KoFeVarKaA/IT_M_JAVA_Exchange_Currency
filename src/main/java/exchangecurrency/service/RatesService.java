@@ -11,6 +11,7 @@ import exchangecurrency.entity.RateCurrency;
 import exchangecurrency.exeptons.DatabaseException;
 import exchangecurrency.exeptons.ObjectAlreadyExistsException;
 import exchangecurrency.exeptons.ObjectNotFoundException;
+import exchangecurrency.exeptons.ValidationException;
 import exchangecurrency.mappers.RateMapper;
 import exchangecurrency.mappers.ResponseRateDtoMapper;
 import org.slf4j.Logger;
@@ -107,6 +108,12 @@ public class RatesService {
     public ResponseRateDto postUpdateRate(RequestPatchRateDto dto, boolean isNew){
         String rateCodesMessage = "с code = '%s' и/или '%s'"
                 .formatted(dto.baseCurrencyCode(), dto.targetCurrencyCode());
+
+        if (dto.baseCurrencyCode().equals(dto.targetCurrencyCode())){
+            String message = "Ошибка валидации. Коды валют не могу совпадать";
+            LOGGER.warn(message);
+            throw new ValidationException(message);
+        }
 
         Optional<Currency> baseCurrencyOpt = daoCurrencies.getByCode(dto.baseCurrencyCode());
         Optional<Currency> targetCurrencyOpt = daoCurrencies.getByCode(dto.targetCurrencyCode());

@@ -7,6 +7,7 @@ import exchangecurrency.dto.request.RequestPatchRateDto;
 import exchangecurrency.dto.response.ResponseRateDto;
 import exchangecurrency.exeptons.ValidationException;
 import exchangecurrency.service.RatesService;
+import exchangecurrency.service.validator.CurrencyValidator;
 import exchangecurrency.service.validator.RateValidator;
 import exchangecurrency.utils.ResponseMakerUtil;
 import jakarta.annotation.Nonnull;
@@ -41,7 +42,7 @@ public class RateServlet extends HttpServlet {
         request.setCharacterEncoding("UTF-8");
         String messageRequest = "doGET - /exchangeRate";
         String pathInfo = request.getPathInfo();
-        String codesStr = getValidCodesStr(messageRequest, pathInfo);
+        String codesStr = CurrencyValidator.getValidCodesStr(messageRequest, pathInfo);
         RequestGetRateDto requestDto = new RequestGetRateDto(
                 codesStr.substring(0, 3),
                 codesStr.substring(3, 6)
@@ -57,8 +58,9 @@ public class RateServlet extends HttpServlet {
         request.setCharacterEncoding("UTF-8");
         String messageRequest = "doPATCH - /exchangeRate";
         String pathInfo = request.getPathInfo();
-        String codesStr = getValidCodesStr(messageRequest, pathInfo);
+        String codesStr = CurrencyValidator.getValidCodesStr(messageRequest, pathInfo);
         String body = request.getReader().lines().collect(Collectors.joining(System.lineSeparator()));
+        RateValidator.validateBodyRate(messageRequest, body);
         String rate = body.split("=")[1];
         RequestPatchRateDto requestDto = new RequestPatchRateDto(
                 codesStr.substring(0, 3),
@@ -70,20 +72,4 @@ public class RateServlet extends HttpServlet {
         ResponseMakerUtil.sendJson(response, HttpServletResponse.SC_OK, responseDto);
     }
 
-    private String getValidCodesStr(String messageRequest, String pathInfo) {
-        LOGGER.info("{}{}", messageRequest, pathInfo);
-        if (pathInfo == null || pathInfo.equals("/")) {
-            String message = "Коды валют не указаны в URL";
-            LOGGER.warn("{}{}: {}", messageRequest, pathInfo, message);
-            throw new ValidationException(message);
-        }
-        String codesStr = pathInfo.replace("/", "").trim().toUpperCase();
-        if (codesStr.length() != 6) {
-            String message = "Не верный формат ввода. Должно быть " +
-                    "ровно 6 английских заглавных букв (например, USDRUB)";
-            LOGGER.warn("{}/{}: {}", messageRequest, pathInfo, message);
-            throw new ValidationException(message);
-        }
-        return codesStr;
-    }
 }

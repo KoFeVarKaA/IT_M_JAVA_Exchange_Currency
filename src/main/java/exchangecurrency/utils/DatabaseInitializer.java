@@ -30,8 +30,8 @@ public class DatabaseInitializer implements ServletContextListener {
 
     private static void initDataBase(){
         try {
-//            daoCurrencies.dropTable();
-//            daoRates.dropTable();
+            //daoCurrencies.dropTable();
+            //daoRates.dropTable();
             daoCurrencies.createTable();
             daoRates.createTable();
 

@@ -6,8 +6,8 @@ import java.math.BigDecimal;
 
 public record ResponseRateDto (
         long id,
-        Currency baseCurrency,
-        Currency targetCurrency,
+        ResponseCurrencyDto baseCurrency,
+        ResponseCurrencyDto targetCurrency,
         BigDecimal rate
 ) {}
 

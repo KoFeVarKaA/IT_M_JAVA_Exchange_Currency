@@ -44,11 +44,11 @@ public class CurrencyServlet extends HttpServlet {
         String code =  pathInfo.replace("/", "").trim();
         CurrencyValidator.validateCode(code);
 
-        LOGGER.info("{}/{}", messageRequest, pathInfo);
-        Optional<ResponseCurrencyDto> currencyDto = service.getCurrency(code);
-        if (currencyDto.isPresent()){
-            LOGGER.debug("{} - ответ: {}",messageRequest, currencyDto);
-            ResponseMakerUtil.sendJson(response, HttpServletResponse.SC_OK, currencyDto);
+        LOGGER.info("{}/{}", messageRequest, code);
+        Optional<ResponseCurrencyDto> currencyDtoOptional = service.getCurrency(code);
+        if (currencyDtoOptional.isPresent()){
+            LOGGER.debug("{} - ответ: {}",messageRequest, currencyDtoOptional);
+            ResponseMakerUtil.sendJson(response, HttpServletResponse.SC_OK, currencyDtoOptional.get());
             return;
         }
         String messageNotFound = "Ошибка объект currency code='%s'не найден".formatted(code);

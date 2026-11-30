@@ -8,6 +8,9 @@ import exchangecurrency.dto.response.ResponseRateDto;
 import exchangecurrency.mappers.ResponseExchangeDtoMapper;
 import exchangecurrency.service.CurrenciesService;
 import exchangecurrency.service.RatesService;
+import exchangecurrency.service.validator.CurrencyValidator;
+import exchangecurrency.service.validator.ExchangeValidator;
+import exchangecurrency.service.validator.RateValidator;
 import exchangecurrency.utils.ResponseMakerUtil;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -37,16 +40,18 @@ public class ExchangeServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws UnsupportedEncodingException {
         request.setCharacterEncoding("UTF-8");
-        LOGGER.info("doGET - /exchange?{}", request.getQueryString());
-
+        String path = "doGET - /exchange?";
+        LOGGER.info("{}{}", path, request.getQueryString());
         RequestGetRateDto requestDto = new RequestGetRateDto(
                 request.getParameter("from"),
                 request.getParameter("to")
         );
+        CurrencyValidator.validateCode(requestDto.targetCurrencyCode());
+        CurrencyValidator.validateCode(requestDto.baseCurrencyCode());
         ResponseRateDto RateDto = service.getRate(requestDto);
-
-        BigDecimal amount = BigDecimal.valueOf(Long.parseLong(
-                request.getParameter("amount")));
+        ExchangeValidator.validateAmount(path, request.getParameter("amount"));
+        // числа с запаятой в long передавал, конечно, гений
+        BigDecimal amount =  new BigDecimal(request.getParameter("amount"));
         BigDecimal convertedAmount = amount.multiply(RateDto.rate());
 
         ResponseExchangeDto responseDto = ResponseExchangeDtoMapper.INSTANCE.toDto(

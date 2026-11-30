@@ -24,10 +24,33 @@ public class CurrencyValidator {
     }
 
     public static void validateCode(String code){
-        if (code.length() != 3) {
+        if (code == null || code.isEmpty()) {
+            throwInputError("Некорректный запрос. Не указан код валюты");}
+        else if (code.length() != 3) {
             throwInputError("Ошибка ввода. Длина кода валюты должна составлять 3 символа");}
-        if (code.isEmpty() || !code.matches(CURRENCY_CODE_REGEX)) {
+        else if (!code.matches(CURRENCY_CODE_REGEX)) {
             throwInputError("Ошибка ввода. Код может состоять только из английский заглавных букв");}
+    }
+
+    public static String getValidCodesStr(String messageRequest, String pathInfo) {
+        LOGGER.info("{}{}", messageRequest, pathInfo);
+        if (pathInfo == null || pathInfo.equals("/")) {
+            String message = "Коды валют не указаны в URL";
+            throwInputError(messageRequest, pathInfo, message);
+        }
+        String codesStr = pathInfo.replace("/", "").trim();
+        if (codesStr.length() != 6) {
+            String message = "Некорректная длина кодов валют. Должно быть " +
+                    "ровно 6 английских заглавных букв (например, USDRUB)";
+            throwInputError(messageRequest, "/" + pathInfo, message);
+        }
+        if (!codesStr.substring(0, 3).matches(CURRENCY_CODE_REGEX) ||
+                !codesStr.substring(3, 6).matches(CURRENCY_CODE_REGEX)) {
+            String message = "Не верный формат ввода. Должно быть " +
+                    "ровно 6 английских заглавных букв (например, USDRUB)";
+            throwInputError(messageRequest, "/" + pathInfo, message);
+        }
+        return codesStr;
     }
 
     private static void throwInputError(String message) {
@@ -35,4 +58,8 @@ public class CurrencyValidator {
         throw new ValidationException(message);
     }
 
+    private static void throwInputError(String messageRequest, String pathInfo, String message) {
+        LOGGER.warn("{}{}: {}", messageRequest, pathInfo, message);
+        throw new ValidationException(message);
+    }
 }

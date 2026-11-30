@@ -46,21 +46,23 @@ public class RatesServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws UnsupportedEncodingException {
         request.setCharacterEncoding("UTF-8");
+        String messageRequest = "doPOST - /exchangeRates;";
         String baseCurrencyCode = request.getParameter("baseCurrencyCode");
         String targetCurrencyCode = request.getParameter("targetCurrencyCode");
 
-        LOGGER.info("doPOST - /exchangeRate; baseCurrencyCode={},targetCurrencyCode={},rate={}",
+        LOGGER.info("doPOST - /exchangeRates; baseCurrencyCode={},targetCurrencyCode={},rate={}",
                 baseCurrencyCode, targetCurrencyCode,
                 request.getParameter("rate"));
         CurrencyValidator.validateCode(baseCurrencyCode);
         CurrencyValidator.validateCode(targetCurrencyCode);
-        RateValidator.validateRate(request.getPathInfo(), request.getParameter("rate"));
+        RateValidator.validateRate(messageRequest + request.getPathInfo(),
+                request.getParameter("rate"));
         RequestPatchRateDto requestDto = new RequestPatchRateDto(
                 baseCurrencyCode, targetCurrencyCode,
                 new BigDecimal(request.getParameter("rate"))
         );
         ResponseRateDto responseDto = service.postUpdateRate(requestDto, true);
         LOGGER.debug("doPOST - /exchangeRate - ответ: {}", responseDto);
-        ResponseMakerUtil.sendJson(response, HttpServletResponse.SC_OK, responseDto);
+        ResponseMakerUtil.sendJson(response, HttpServletResponse.SC_CREATED, responseDto);
     }
 }

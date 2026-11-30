@@ -54,6 +54,6 @@ public class CurrenciesServlet extends HttpServlet {
         CurrencyValidator.validate(requestDto);
         ResponseCurrencyDto responseDto = service.postCurrency(requestDto);
         LOGGER.info("doPost - /currencies - ответ: {}", responseDto.toString());
-        ResponseMakerUtil.sendJson(response, HttpServletResponse.SC_OK, responseDto);
+        ResponseMakerUtil.sendJson(response, HttpServletResponse.SC_CREATED, responseDto);
     }
 }

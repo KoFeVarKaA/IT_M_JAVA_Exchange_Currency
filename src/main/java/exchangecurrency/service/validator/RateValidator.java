@@ -34,30 +34,8 @@ public class RateValidator {
         validateRate(messageRequest, body.split("=")[1]);
     }
 
-
-    public static String getValidCodesStr(String messageRequest, String pathInfo) {
-        LOGGER.info("{}{}", messageRequest, pathInfo);
-        if (pathInfo == null || pathInfo.equals("/")) {
-            String message = "Коды валют не указаны в URL";
-            throwInputError(messageRequest, pathInfo, message);
-        }
-        String codesStr = pathInfo.replace("/", "").trim().toUpperCase();
-        if (codesStr.length() != 6) {
-            String message = "Не верный формат ввода. Должно быть " +
-                    "ровно 6 английских заглавных букв (например, USDRUB)";
-            throwInputError(messageRequest, "/" + pathInfo, message);
-        }
-        return codesStr;
-    }
-
     private static void throwInputError(String messageRequest, String message) {
         LOGGER.warn("{}: {}", messageRequest, message);
         throw new ValidationException(message);
     }
-
-    private static void throwInputError(String messageRequest, String pathInfo, String message) {
-        LOGGER.warn("{}{}: {}", messageRequest, pathInfo, message);
-        throw new ValidationException(message);
-    }
-
 }

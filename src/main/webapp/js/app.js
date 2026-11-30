@@ -1,5 +1,5 @@
 $(document).ready(function() {
-    const host = "backend_ip"
+    const host = "http://localhost:8080/ex"
 
     // Fetch the list of currencies and populate the select element
     function requestCurrencies() {
