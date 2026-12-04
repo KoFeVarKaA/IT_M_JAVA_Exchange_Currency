@@ -1,5 +1,6 @@
 package exchangecurrency.service;
 
+import exchangecurrency.dao.DaoCurrencies;
 import exchangecurrency.dao.jdbc.JdbcDaoCurrencies;
 import exchangecurrency.dto.request.RequestPostCurrencyDto;
 import exchangecurrency.dto.response.ResponseCurrencyDto;
@@ -16,10 +17,10 @@ import java.util.List;
 import java.util.Optional;
 
 public class CurrenciesService {
-    private final JdbcDaoCurrencies dao;
+    private final DaoCurrencies dao;
     private static final Logger LOGGER = LoggerFactory.getLogger(ResponseMakerUtil.class);
 
-    public CurrenciesService (JdbcDaoCurrencies dao) {this.dao = dao;}
+    public CurrenciesService (DaoCurrencies dao) {this.dao = dao;}
 
     public ResponseCurrencyDto postCurrency (RequestPostCurrencyDto dto) {
         Optional<Currency> currencyOptional = dao.getByCode(dto.code());
@@ -27,14 +28,8 @@ public class CurrenciesService {
             LOGGER.warn("Ошибка - валюта {} уже существует", dto.fullName());
             throw new ObjectAlreadyExistsException("Ошибка - валюта " + dto.fullName() + " уже существует");
         }
-        dao.post(CurrencyMapper.INSTANCE.toEntity(dto));
-
-        Optional<Currency> savedCurrencyOptional = dao.getByCode(dto.code());
-        if (savedCurrencyOptional.isEmpty()) {
-            LOGGER.error("Ошибка создания или получения Id валюты {}", dto.fullName());
-            throw new DatabaseException("Ошибка создания или получения Id валюты" + dto.fullName());
-        }
-        return ResponseCurrencyDtoMapper.INSTANCE.toDto(savedCurrencyOptional.get());
+        Currency savedCurrency = dao.post(CurrencyMapper.INSTANCE.toEntity(dto));
+        return ResponseCurrencyDtoMapper.INSTANCE.toDto(savedCurrency);
     }
 
     public Optional<ResponseCurrencyDto> getCurrency(String code) {

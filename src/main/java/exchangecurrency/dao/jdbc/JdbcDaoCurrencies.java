@@ -21,15 +21,6 @@ public class JdbcDaoCurrencies implements DaoCurrencies {
     private static final Logger LOGGER = LoggerFactory.getLogger(JdbcDaoCurrencies.class);
 
     private static final String IS_EMPTY = "SELECT 1 FROM currencies LIMIT 1";
-    private static final String CREATE_TABLE = """
-            CREATE TABLE IF NOT EXISTS currencies(
-                  id INTEGER PRIMARY KEY AUTOINCREMENT,
-                  code VARCHAR(30),
-                  fullName VARCHAR(40),
-                  sign VARCHAR(5)
-                );
-            """;
-    private static final String DROP_TABLE = "DROP TABLE IF EXISTS currencies;";
     private static final String POST = """
             INSERT INTO currencies (code, fullName, sign) 
             VALUES (?, ?, ?);
@@ -65,33 +56,7 @@ public class JdbcDaoCurrencies implements DaoCurrencies {
     }
 
     @Override
-    public void createTable() {
-        try (Connection conn = DatabaseManager.getDataSource().getConnection();
-             PreparedStatement stmt = conn.prepareStatement(CREATE_TABLE)) {
-            stmt.executeUpdate();
-            LOGGER.debug("Таблица Currency успешно инициализирована");
-        } catch (SQLException exception) {
-            String message = "Ошибка создания таблицы Currency";
-            LOGGER.error(message);
-            throw new DatabaseException(message);
-        }
-    }
-
-    @Override
-    public void dropTable() {
-        try (Connection conn = DatabaseManager.getDataSource().getConnection();
-             PreparedStatement stmt = conn.prepareStatement(DROP_TABLE)) {
-            stmt.executeUpdate();
-            LOGGER.debug("Таблица Currencies успешно удалена");
-        } catch (SQLException exception) {
-            LOGGER.error("Ошибка удаления таблицы currency: {}", exception.getMessage());
-            throw new DatabaseException(
-                    "Ошибка удаления таблицы currency:" + exception.getMessage());
-        }
-    }
-
-    @Override
-    public void post(Currency dto) {
+    public Currency post(Currency dto) {
         try (Connection conn = DatabaseManager.getDataSource().getConnection();
              PreparedStatement statement = conn.prepareStatement(POST);){
 
@@ -99,6 +64,18 @@ public class JdbcDaoCurrencies implements DaoCurrencies {
             statement.setString(2, dto.fullName());
             statement.setString(3, dto.sign());
             statement.executeUpdate();
+
+            try(ResultSet keys = statement.getGeneratedKeys()) {
+                if (keys.next()) {
+                    return new Currency(keys.getLong(1),
+                            dto.code(), dto.fullName(), dto.sign());
+                } else {
+                    String message = "Не удалось получить сгенерированный ID для валюты "
+                            + dto.code();
+                    LOGGER.error(message);
+                    throw new DatabaseException(message);
+                }
+            }
         } catch (SQLException exception) {
             LOGGER.error("Ошибка созранения валюты {}: {}", dto.fullName(),
                     exception.getMessage());

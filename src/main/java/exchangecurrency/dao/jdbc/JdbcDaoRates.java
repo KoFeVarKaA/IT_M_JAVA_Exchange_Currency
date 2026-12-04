@@ -8,6 +8,7 @@ import exchangecurrency.entity.Currency;
 import exchangecurrency.entity.Rate;
 import exchangecurrency.entity.RateCurrency;
 import exchangecurrency.exeptons.DatabaseException;
+import exchangecurrency.exeptons.ObjectNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -23,15 +24,6 @@ public class JdbcDaoRates implements DaoRates {
     private static final Logger LOGGER = LoggerFactory.getLogger(JdbcDaoRates.class);
 
     private static final String IS_EMPTY = "SELECT 1 FROM rates LIMIT 1";
-    private static final String CREATE_TABLE = """
-                CREATE TABLE IF NOT EXISTS rates(
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                baseCurrencyId INTEGER,
-                targetCurrencyId INTEGER,
-                rate NUMERIC(12, 6)
-                );
-                """;
-    private static final String DELETE_TABLE = "DROP TABLE IF EXISTS rates;";
     private static final String POST = """
                 INSERT INTO rates (baseCurrencyId, targetCurrencyId, rate)
                 VALUES (?, ?, ?);
@@ -76,33 +68,7 @@ public class JdbcDaoRates implements DaoRates {
             return !resultSet.next();
         } catch (SQLException exception) {
             LOGGER.error("Ошибка проверки существования записей в таблице rates");
-            throw new DatabaseException("Ошибка получения списка валют");
-        }
-    }
-
-    @Override
-    public void createTable() {
-        try (Connection conn = DatabaseManager.getDataSource().getConnection();
-             PreparedStatement stmt = conn.prepareStatement(CREATE_TABLE)) {
-            stmt.executeUpdate();
-            LOGGER.debug("Таблица Rates успешно инициализирована");
-        } catch (SQLException exception) {
-            String message = "Ошибка создания таблицы Rates";
-            LOGGER.error(message);
-            throw new DatabaseException(message);
-        }
-    }
-
-    @Override
-    public void dropTable() {
-        try (Connection conn = DatabaseManager.getDataSource().getConnection();
-             PreparedStatement stmt = conn.prepareStatement(DELETE_TABLE)) {
-            stmt.executeUpdate();
-            LOGGER.debug("Таблица Rates успешно удалена");
-        } catch (SQLException exception) {
-            LOGGER.error("Ошибка удаления таблицы Rates: {}", exception.getMessage());
-            throw new DatabaseException(
-                    "Ошибка удаления таблицы Rates:" + exception.getMessage());
+            throw new DatabaseException("Ошибка получения списка валют", exception);
         }
     }
 
@@ -121,7 +87,8 @@ public class JdbcDaoRates implements DaoRates {
                     в targetCurrencyId = {}""", dto.baseCurrencyId(), dto.targetCurrencyId());
             throw new DatabaseException(
                     "Ошибка созранения курса обсмена валюты с baseCurrencyId = "
-                    + dto.baseCurrencyId() + " в targetCurrencyId = " + dto.targetCurrencyId());
+                    + dto.baseCurrencyId() + " в targetCurrencyId = " + dto.targetCurrencyId(),
+                    exception);
         }
     }
 
@@ -137,7 +104,7 @@ public class JdbcDaoRates implements DaoRates {
             return Optional.empty();
         } catch (SQLException exception) {
             LOGGER.error("Ошибка получения курса id = {}", id);
-            throw new DatabaseException("Ошибка получения курса id = " + id);
+            throw new DatabaseException("Ошибка получения курса id = " + id, exception);
         }
     }
 
@@ -160,7 +127,7 @@ public class JdbcDaoRates implements DaoRates {
                     Ошибка получения курса обсмена валюты с baseCurrencyId = {} \
                     в targetCurrencyId = {} \n: {}""", baseCurrencyId, targetCurrencyId,
                     exception.getMessage());
-            throw new DatabaseException(message);
+            throw new DatabaseException(message, exception);
         }
     }
 
@@ -196,7 +163,7 @@ public class JdbcDaoRates implements DaoRates {
             return Optional.of(rates);
         } catch (SQLException exception) {
             LOGGER.error("Ошибка получения списка курса валют {}", exception.getMessage());
-            throw new DatabaseException("Ошибка получения списка курса валют");
+            throw new DatabaseException("Ошибка получения списка курса валют", exception);
         }
     }
 
@@ -207,10 +174,17 @@ public class JdbcDaoRates implements DaoRates {
 
             statement.setBigDecimal(1, dto.rate());
             statement.setLong(2, dto.id());
-            int res = statement.executeUpdate();
+            int updatedRows = statement.executeUpdate();
+
+            if (updatedRows == 0) {
+                String message = "Курс с id = " + dto.id() + " не найден";
+                LOGGER.warn("{}", message);
+                throw new ObjectNotFoundException(message);
+            }
+
         } catch (SQLException exception) {
             LOGGER.error("Ошибка обновления курса id = {}", dto.id());
-            throw new DatabaseException("Ошибка обновления курса id = " + dto.id());
+            throw new DatabaseException("Ошибка обновления курса id = " + dto.id(), exception);
         }
     }
 
@@ -223,7 +197,7 @@ public class JdbcDaoRates implements DaoRates {
             statement.executeUpdate();
         } catch (SQLException exception) {
             LOGGER.error("Ошибка удаления курса {}", id);
-            throw new DatabaseException("Ошибка удаления курса " + id);
+            throw new DatabaseException("Ошибка удаления курса " + id, exception);
         }
     }
 }

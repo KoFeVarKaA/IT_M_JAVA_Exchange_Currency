@@ -32,6 +32,11 @@ public class CurrencyValidator {
             throwInputError("Ошибка ввода. Код может состоять только из английский заглавных букв");}
     }
 
+    public static void validateCodes(String CurrencyCode1, String CurrencyCode2) {
+        validateCode(CurrencyCode1);
+        validateCode(CurrencyCode2);
+    }
+
     public static String getValidCodesStr(String messageRequest, String pathInfo) {
         LOGGER.info("{}{}", messageRequest, pathInfo);
         if (pathInfo == null || pathInfo.equals("/")) {

@@ -8,8 +8,6 @@ import java.util.Optional;
 
 public interface DaoRates {
     boolean isEmpty();
-    void createTable();
-    void dropTable();
     void post(Rate dto);
     Optional<Rate> getById(String id);
     Optional<Rate> getByIds(String baseCurrencyId, String targetCurrencyId);

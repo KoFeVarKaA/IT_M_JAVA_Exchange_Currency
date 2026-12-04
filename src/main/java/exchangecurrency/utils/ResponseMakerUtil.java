@@ -21,10 +21,12 @@ public final class ResponseMakerUtil {
         try {
             response.setStatus(status);
             OBJECT_MAPPER.writeValue(response.getWriter(), dto);
-        } catch (JsonProcessingException e) {
-            String message = "Ошибка преобразования dto в json - " + dto;
-            LOGGER.error("{}", message);
-            throw new ValidationException(message + e.getMessage());
+//
+//        } catch (JsonProcessingException e) {
+//            String message = "Ошибка преобразования dto в json - " + dto;
+//            LOGGER.error("{}", message);
+//            throw new Exception(message + e.getMessage());
+
         } catch (IOException e) {
             String message = "Ошибка сети (IOExceprion)" + e.getMessage();
             LOGGER.warn("{}", message);
@@ -33,8 +35,7 @@ public final class ResponseMakerUtil {
                     response.reset();
                     response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
                     response.setContentType("application/json;charset=UTF-8");
-                    response.getWriter().print("{\"error\":\"Internal Server Error\"," +
-                            "\"message\":\"Не удалось сформировать JSON ответа\"}");
+                    response.getWriter().print("\"message\":\"Не удалось сформировать JSON ответа\"}");
                 } catch (IOException ioException) {
                     LOGGER.warn("Не удалось отправить клиенту сообщение об ошибке 500",
                             ioException);

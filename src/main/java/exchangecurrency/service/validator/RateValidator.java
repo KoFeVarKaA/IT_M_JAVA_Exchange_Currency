@@ -11,15 +11,19 @@ public class RateValidator {
 
     public static void validateRate(String messageRequest, String rate){
         try {
+            if (rate == null) {
+                throwInputError(messageRequest,
+                        "Поле rate пустое, rate = null");
+            }
             BigDecimal parsedRate = new BigDecimal(rate);
-        } catch (Exception e) {
+        } catch (NumberFormatException e) {
             throwInputError(messageRequest,
-                    "Ошибка валидации курса. Проверьте корректность написания (Пример 11 или 0.1)");
+                    "Проверьте корректность написания (Пример 11 или 0.1)");
         }
         BigDecimal parsedRate = new BigDecimal(rate);
         if (parsedRate.compareTo(BigDecimal.ZERO) <= 0) {
             throwInputError(messageRequest,
-                    "Ошибка валидации курса. Курс должен быть строго больше 0");
+                    "Курс должен быть строго больше 0");
         }
     }
 
@@ -28,14 +32,14 @@ public class RateValidator {
             String rate = body.split("=")[1];
         } catch (Exception e) {
             throwInputError(messageRequest,
-                    "Ошибка валидации курса. Некорректное тело запроса. " +
+                    "Некорректное тело запроса. " +
                             "Поле 'rate' отсутствует или равно null");
         }
         validateRate(messageRequest, body.split("=")[1]);
     }
 
     private static void throwInputError(String messageRequest, String message) {
-        LOGGER.warn("{}: {}", messageRequest, message);
+        LOGGER.warn("{}: Ошибка валидации курса. {}", messageRequest, message);
         throw new ValidationException(message);
     }
 }

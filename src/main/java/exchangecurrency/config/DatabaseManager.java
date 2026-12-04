@@ -20,11 +20,7 @@ public class DatabaseManager {
     private static final String POOL_NAME = "exchange-currency-pool";
     private static final String CONFIG_FILE_NAME = "config.properties";
 
-    static {
-        init();
-    }
-
-    private static void init() {
+    public static void init() {
         Properties properties = new Properties();
 
         try (InputStream inputStream = DatabaseManager.class
@@ -46,12 +42,10 @@ public class DatabaseManager {
 
             LOGGER.debug("Пул соединений с бд {} запущен", POOL_NAME);
 
-        } catch (FileNotFoundException e) {
-            LOGGER.error("Файл config.properties не найден");
-            System.exit(1);
-        } catch (IOException ex) {
-            LOGGER.error("{}", ex.getMessage());
-            System.exit(1);
+        } catch (IOException | IllegalArgumentException ex) {
+            String message = "Ошибка инициализации пула соединений с БД: " + ex.getMessage();
+            LOGGER.error(message, ex);
+            throw new RuntimeException(message, ex);
         }
     }
 

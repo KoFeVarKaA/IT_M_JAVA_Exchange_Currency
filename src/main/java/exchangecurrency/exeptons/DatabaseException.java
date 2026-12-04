@@ -8,7 +8,12 @@ public class DatabaseException extends BaseException {
     public DatabaseException() {
         super(errorCode, "Ошибка базы данных");
     }
+
     public DatabaseException(String message) {
         super(errorCode, message);
+    }
+
+    public DatabaseException(String message, Throwable cause) {
+        super(errorCode, message, cause);
     }
 }

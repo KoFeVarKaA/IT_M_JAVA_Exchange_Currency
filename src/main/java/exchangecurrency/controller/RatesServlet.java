@@ -53,8 +53,7 @@ public class RatesServlet extends HttpServlet {
         LOGGER.info("doPOST - /exchangeRates; baseCurrencyCode={},targetCurrencyCode={},rate={}",
                 baseCurrencyCode, targetCurrencyCode,
                 request.getParameter("rate"));
-        CurrencyValidator.validateCode(baseCurrencyCode);
-        CurrencyValidator.validateCode(targetCurrencyCode);
+        CurrencyValidator.validateCodes(baseCurrencyCode, targetCurrencyCode);
         RateValidator.validateRate(messageRequest + request.getPathInfo(),
                 request.getParameter("rate"));
         RequestPatchRateDto requestDto = new RequestPatchRateDto(

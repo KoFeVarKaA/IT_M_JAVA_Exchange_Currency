@@ -7,6 +7,7 @@ import exchangecurrency.dto.response.ResponseExchangeDto;
 import exchangecurrency.dto.response.ResponseRateDto;
 import exchangecurrency.mappers.ResponseExchangeDtoMapper;
 import exchangecurrency.service.CurrenciesService;
+import exchangecurrency.service.ExchangeService;
 import exchangecurrency.service.RatesService;
 import exchangecurrency.service.validator.CurrencyValidator;
 import exchangecurrency.service.validator.ExchangeValidator;
@@ -27,13 +28,13 @@ import java.math.BigDecimal;
                 "из одной валюты в другую")
 public class ExchangeServlet extends HttpServlet {
     private static final Logger LOGGER = LoggerFactory.getLogger(ExchangeServlet.class);
-    private RatesService service;
+    private ExchangeService service;
 
     public ExchangeServlet () {}
 
     @Override
     public void init() {
-        this.service = new RatesService(new JdbcDaoCurrencies(), new JdbcDaoRates());
+        this.service = new ExchangeService(new JdbcDaoCurrencies(), new JdbcDaoRates());
     }
 
     @Override
@@ -48,14 +49,13 @@ public class ExchangeServlet extends HttpServlet {
         );
         CurrencyValidator.validateCode(requestDto.targetCurrencyCode());
         CurrencyValidator.validateCode(requestDto.baseCurrencyCode());
-        ResponseRateDto RateDto = service.getRate(requestDto);
+        ResponseRateDto ExchangeDto = service.getRate(requestDto);
         ExchangeValidator.validateAmount(path, request.getParameter("amount"));
-        // числа с запаятой в long передавал, конечно, гений
         BigDecimal amount =  new BigDecimal(request.getParameter("amount"));
-        BigDecimal convertedAmount = amount.multiply(RateDto.rate());
+        BigDecimal convertedAmount = amount.multiply(ExchangeDto.rate());
 
         ResponseExchangeDto responseDto = ResponseExchangeDtoMapper.INSTANCE.toDto(
-            RateDto, amount, convertedAmount
+                ExchangeDto, amount, convertedAmount
         );
         LOGGER.debug("doGET - /exchange?{} - ответ: {}", request.getQueryString(), responseDto);
         ResponseMakerUtil.sendJson(response, HttpServletResponse.SC_OK, responseDto);

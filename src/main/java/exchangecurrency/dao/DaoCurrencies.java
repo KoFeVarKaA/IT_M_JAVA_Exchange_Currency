@@ -8,9 +8,7 @@ import java.util.OptionalInt;
 
 public interface DaoCurrencies {
     boolean isEmpty();
-    void createTable();
-    void dropTable();
-    void post(Currency dto);
+    Currency post(Currency dto);
     Optional<Currency> getById(String id);
     Optional<Currency> getByCode(String code);
     Optional<List<Currency>> getAll();
