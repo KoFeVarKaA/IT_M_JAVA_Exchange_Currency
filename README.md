@@ -6,6 +6,9 @@ REST API для описания валют и обменных курсов. П
 
 [Техническое задание проекта](https://zhukovsd.github.io/java-backend-learning-course/projects/currency-exchange/)
 
+[Ревью](https://gist.github.com/prplhd/ffb8e91edc1408c9a99a398f67406feb)
+(Также в репозитории лежит файл Review.md)
+
 ## Варианты запуска приложения:
 
 ВАЖНО!
